@@ -11,6 +11,12 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
+
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 
 public class App extends Application {
     private taskManager manager = new taskManager();
@@ -18,6 +24,7 @@ public class App extends Application {
 
     private TextField inputNama = new TextField();
     private DatePicker inputDeadline = new DatePicker();
+    private Label jamLabel = new Label();
 
     @Override
     public void start(Stage stage) {
@@ -38,6 +45,17 @@ public class App extends Application {
                 btnTambah
         );
 
+        jamLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
+        jamLabel.setPadding(new Insets(5));
+        jamRealtime();
+
+
+        VBox header = new VBox(5);
+        header.setPadding(new Insets(10));
+        header.getChildren().addAll(jamLabel, inputBox);
+
+       
+
         
         HBox aksiBox = new HBox(10);
         aksiBox.setPadding(new Insets(10));
@@ -50,7 +68,7 @@ public class App extends Application {
 
         
         BorderPane root = new BorderPane();
-        root.setTop(inputBox);
+        root.setTop(header);
         root.setCenter(listView);
         root.setBottom(aksiBox);
 
@@ -93,6 +111,20 @@ public class App extends Application {
         for (task t : manager.getSemuaTugas()) {
             listView.getItems().add(taskFormatter.format(t));
         }
+    }
+
+    public void jamRealtime() {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
+
+        Timeline timeline = new Timeline (
+            new KeyFrame(Duration.seconds(0), e -> {
+                jamLabel.setText(LocalTime.now().format(formatter));
+            }),
+            new KeyFrame(Duration.seconds(1))
+        );
+
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.play();
     }
 
     public static void main(String[] args) {
