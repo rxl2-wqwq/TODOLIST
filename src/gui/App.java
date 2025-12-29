@@ -17,6 +17,8 @@ import javafx.util.Duration;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 public class App extends Application {
     private taskManager manager = new taskManager();
@@ -53,10 +55,7 @@ public class App extends Application {
         VBox header = new VBox(5);
         header.setPadding(new Insets(10));
         header.getChildren().addAll(jamLabel, inputBox);
-
-       
-
-        
+ 
         HBox aksiBox = new HBox(10);
         aksiBox.setPadding(new Insets(10));
         aksiBox.setAlignment(Pos.CENTER);
@@ -83,10 +82,15 @@ public class App extends Application {
 
     private void tambah() {
         String nama = inputNama.getText();
-        String deadline = (inputDeadline.getValue() == null) ? task.DEFAULT_DEADLINE
-                          : inputDeadline.getValue().toString();
+        
 
-        if (!nama.isEmpty()) {
+        if (!nama.isEmpty() && inputDeadline.getValue() != null) {
+            LocalDateTime deadline = null;
+
+            if(inputDeadline.getValue() != null) {
+                deadline = LocalDateTime.of(inputDeadline.getValue(), LocalTime.now());
+            }
+            
             manager.tambahTugas(nama, deadline);
             updateList();
             inputNama.clear();

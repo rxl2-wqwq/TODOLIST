@@ -1,26 +1,19 @@
 package model;
 
+import java.time.LocalDateTime;
+
 public class task extends baseTask {
     private boolean selesai;
 
     public static final String DEFAULT_DEADLINE = "Tidak ditentukan";
 
-    public task(String namaTugas, String deadline) {
-        super(namaTugas, deadline.isEmpty() ? DEFAULT_DEADLINE : deadline);
+    public task(String namaTugas, LocalDateTime deadline) {
+        super(namaTugas, deadline);
         this.selesai = false;
     }
 
     public void tandaiSelesai() {
         this.selesai = true;
-    }
-
-    public String getNamaTugas() {
-        return namaTugas;
-    }
-
-    @Override
-    public String getDeadline() {
-        return deadline;
     }
 
     public boolean isSelesai() {

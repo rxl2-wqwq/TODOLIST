@@ -1,10 +1,12 @@
 package model;
 
+import java.time.LocalDateTime;
+
 public class baseTask {
     protected String namaTugas;
-    protected String deadline;
+    protected LocalDateTime deadline;
 
-    public baseTask(String namaTugas, String deadline) {
+    public baseTask(String namaTugas, LocalDateTime deadline) {
         this.namaTugas = namaTugas;
         this.deadline = deadline;
     }
@@ -13,7 +15,7 @@ public class baseTask {
         return namaTugas;
     }
 
-    public String getDeadline() {
+    public LocalDateTime getDeadline() {
         return deadline;
     }
 }

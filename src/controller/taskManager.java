@@ -1,12 +1,14 @@
 package controller;
 
 import model.task;
+
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 
 public class taskManager {
     private ArrayList<task> daftarTugas = new ArrayList<>();
 
-    public void tambahTugas(String namaTugas, String deadline) {
+    public void tambahTugas(String namaTugas, LocalDateTime deadline) {
         daftarTugas.add(new task(namaTugas, deadline));
     }
 
