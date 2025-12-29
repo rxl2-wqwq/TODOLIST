@@ -18,7 +18,7 @@ import javafx.util.Duration;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.LocalDateTime;
-import java.time.LocalDate;
+
 
 public class App extends Application {
     private taskManager manager = new taskManager();
@@ -84,13 +84,13 @@ public class App extends Application {
         String nama = inputNama.getText();
         
 
-        if (!nama.isEmpty() && inputDeadline.getValue() != null) {
+        if (!nama.isEmpty()) {
             LocalDateTime deadline = null;
 
             if(inputDeadline.getValue() != null) {
                 deadline = LocalDateTime.of(inputDeadline.getValue(), LocalTime.now());
             }
-            
+
             manager.tambahTugas(nama, deadline);
             updateList();
             inputNama.clear();
