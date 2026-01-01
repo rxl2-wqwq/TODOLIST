@@ -24,6 +24,10 @@ public class taskManager {
         }
     }
 
+    public void setDaftarTugas(ArrayList<task> tasks) {
+        this.daftarTugas = tasks;
+    }
+
     public ArrayList<task> getSemuaTugas() {
         return daftarTugas;
     }

@@ -3,6 +3,7 @@ package gui;
 import controller.taskManager;
 import utils.taskFormatter;
 import model.task;
+import storage.taskStorage;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -17,6 +18,7 @@ import javafx.util.Duration;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.time.LocalDateTime;
 
 public class App extends Application {
@@ -145,6 +147,13 @@ public class App extends Application {
                 inputJam.setValue(null);
                 inputMenit.setValue(null);
             }
+        });
+
+        manager.setDaftarTugas(new ArrayList<>(taskStorage.load("tugas.txt")));
+        updateList();
+
+        stage.setOnCloseRequest(e -> {
+            taskStorage.save(manager.getSemuaTugas(), "tugas.txt");
         });
     }
 
