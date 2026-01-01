@@ -47,7 +47,7 @@ public class App extends Application {
 
         inputBox.getChildren().addAll(
                 new Label("Nama Tugas:"), inputNama,
-                new Label("Deadline:"), inputDeadline, 
+                new Label("Deadline:"), inputDeadline,
                 waktuBox,
                 btnTambah);
 
@@ -62,8 +62,6 @@ public class App extends Application {
         HBox aksiBox = new HBox(10);
         aksiBox.setPadding(new Insets(10));
         aksiBox.setAlignment(Pos.CENTER);
-
-       
 
         Button btnSelesai = new Button("Tandai Selesai");
         Button btnHapus = new Button("Hapus");
@@ -90,8 +88,38 @@ public class App extends Application {
             inputMenit.getItems().add(i);
         }
 
-        inputJam.setPromptText("Jam");
-        inputMenit.setPromptText("Menit");
+        inputJam.setPromptText("Hours");
+        inputMenit.setPromptText("Minutes");
+
+        inputJam.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(Integer item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(item == null || empty ? "Hours" : String.format("%02d", item));
+            }
+        });
+        inputMenit.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(Integer item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(item == null || empty ? "Minutes" : String.format("%02d", item));
+            }
+        });
+
+        inputJam.setCellFactory(cb -> new ListCell<>() {
+            @Override
+            protected void updateItem(Integer item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : String.format("%02d", item));
+            }
+        });
+        inputMenit.setCellFactory(cb -> new ListCell<>() {
+            @Override
+            protected void updateItem(Integer item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : String.format("%02d", item));
+            }
+        });
 
     }
 
@@ -106,14 +134,13 @@ public class App extends Application {
                 int menit = (inputMenit.getValue() != null) ? inputMenit.getValue() : 0;
 
                 deadline = LocalDateTime.of(
-                    inputDeadline.getValue(), 
-                    LocalTime.of(jam, menit)
-                );
+                        inputDeadline.getValue(),
+                        LocalTime.of(jam, menit));
             }
 
             manager.tambahTugas(nama, deadline);
             updateList();
-            
+
             inputNama.clear();
             inputDeadline.setValue(null);
             inputJam.setValue(null);
