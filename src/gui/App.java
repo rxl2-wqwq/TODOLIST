@@ -43,7 +43,8 @@ public class App extends Application {
 
         Button btnTambah = new Button("Tambah");
 
-        HBox waktuBox = new HBox(5, inputJam, inputMenit);
+        HBox waktuBox = new HBox(10, inputJam, inputMenit);
+        waktuBox.setAlignment(Pos.CENTER_LEFT);
 
         inputBox.getChildren().addAll(
                 new Label("Nama Tugas:"), inputNama,
@@ -51,7 +52,16 @@ public class App extends Application {
                 waktuBox,
                 btnTambah);
 
-        jamLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
+        jamLabel.setStyle("""
+                    -fx-font-size: 20px;
+                    -fx-font-weight: bold;
+                    -fx-text-fill: #2c3e50;
+                """);
+
+        listView.setStyle("""
+                -fx-font-size: 14px;
+                """);
+
         jamLabel.setPadding(new Insets(5));
         jamRealtime();
 
@@ -90,6 +100,8 @@ public class App extends Application {
 
         inputJam.setPromptText("Hours");
         inputMenit.setPromptText("Minutes");
+        inputJam.setPrefWidth(80);
+        inputMenit.setPrefWidth(80);
 
         inputJam.setButtonCell(new ListCell<>() {
             @Override
@@ -121,31 +133,55 @@ public class App extends Application {
             }
         });
 
+        inputJam.setDisable(true);
+        inputMenit.setDisable(true);
+
+        inputDeadline.valueProperty().addListener((obs, oldVal, newVal) -> {
+            boolean disable = (newVal == null);
+            inputJam.setDisable(disable);
+            inputMenit.setDisable(disable);
+
+            if (disable) {
+                inputJam.setValue(null);
+                inputMenit.setValue(null);
+            }
+        });
     }
 
     private void tambah() {
         String nama = inputNama.getText();
 
-        if (!nama.isEmpty()) {
-            LocalDateTime deadline = null;
-
-            if (inputDeadline.getValue() != null) {
-                int jam = (inputJam.getValue() != null) ? inputJam.getValue() : 0;
-                int menit = (inputMenit.getValue() != null) ? inputMenit.getValue() : 0;
-
-                deadline = LocalDateTime.of(
-                        inputDeadline.getValue(),
-                        LocalTime.of(jam, menit));
-            }
-
-            manager.tambahTugas(nama, deadline);
-            updateList();
-
-            inputNama.clear();
-            inputDeadline.setValue(null);
-            inputJam.setValue(null);
-            inputMenit.setValue(null);
+        if (nama.isEmpty()) {
+            return;
         }
+        LocalDateTime deadline = null;
+
+        if (inputDeadline.getValue() != null) {
+            int jam = (inputJam.getValue() != null) ? inputJam.getValue() : 0;
+            int menit = (inputMenit.getValue() != null) ? inputMenit.getValue() : 0;
+
+            deadline = LocalDateTime.of(
+                    inputDeadline.getValue(),
+                    LocalTime.of(jam, menit));
+
+            if (deadline.isBefore(LocalDateTime.now())) {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Deadline tidak valid");
+                alert.setHeaderText(null);
+                alert.setContentText("Deadline tidak boleh sebelum waktu saat ini");
+                alert.showAndWait();
+                return;
+            }
+        }
+
+        manager.tambahTugas(nama, deadline);
+        updateList();
+
+        inputNama.clear();
+        inputDeadline.setValue(null);
+        inputJam.setValue(null);
+        inputMenit.setValue(null);
+
     }
 
     private void hapus() {
