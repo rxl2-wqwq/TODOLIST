@@ -19,7 +19,6 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.LocalDateTime;
 
-
 public class App extends Application {
     private taskManager manager = new taskManager();
     private ListView<String> listView = new ListView<>();
@@ -27,6 +26,9 @@ public class App extends Application {
     private TextField inputNama = new TextField();
     private DatePicker inputDeadline = new DatePicker();
     private Label jamLabel = new Label();
+
+    private ComboBox<Integer> inputJam = new ComboBox<>();
+    private ComboBox<Integer> inputMenit = new ComboBox<>();
 
     @Override
     public void start(Stage stage) {
@@ -41,60 +43,81 @@ public class App extends Application {
 
         Button btnTambah = new Button("Tambah");
 
+        HBox waktuBox = new HBox(5, inputJam, inputMenit);
+
         inputBox.getChildren().addAll(
                 new Label("Nama Tugas:"), inputNama,
-                new Label("Deadline:"), inputDeadline,
-                btnTambah
-        );
+                new Label("Deadline:"), inputDeadline, 
+                waktuBox,
+                btnTambah);
 
         jamLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
         jamLabel.setPadding(new Insets(5));
         jamRealtime();
 
-
         VBox header = new VBox(5);
         header.setPadding(new Insets(10));
         header.getChildren().addAll(jamLabel, inputBox);
- 
+
         HBox aksiBox = new HBox(10);
         aksiBox.setPadding(new Insets(10));
         aksiBox.setAlignment(Pos.CENTER);
+
+       
 
         Button btnSelesai = new Button("Tandai Selesai");
         Button btnHapus = new Button("Hapus");
 
         aksiBox.getChildren().addAll(btnSelesai, btnHapus);
 
-        
         BorderPane root = new BorderPane();
         root.setTop(header);
         root.setCenter(listView);
         root.setBottom(aksiBox);
 
-        
         btnTambah.setOnAction(e -> tambah());
         btnHapus.setOnAction(e -> hapus());
         btnSelesai.setOnAction(e -> tandaiSelesai());
 
         stage.setScene(new Scene(root, 400, 500));
         stage.show();
+
+        for (int i = 0; i < 24; i++) {
+            inputJam.getItems().add(i);
+        }
+
+        for (int i = 0; i < 60; i++) {
+            inputMenit.getItems().add(i);
+        }
+
+        inputJam.setPromptText("Jam");
+        inputMenit.setPromptText("Menit");
+
     }
 
     private void tambah() {
         String nama = inputNama.getText();
-        
 
         if (!nama.isEmpty()) {
             LocalDateTime deadline = null;
 
-            if(inputDeadline.getValue() != null) {
-                deadline = LocalDateTime.of(inputDeadline.getValue(), LocalTime.now());
+            if (inputDeadline.getValue() != null) {
+                int jam = (inputJam.getValue() != null) ? inputJam.getValue() : 0;
+                int menit = (inputMenit.getValue() != null) ? inputMenit.getValue() : 0;
+
+                deadline = LocalDateTime.of(
+                    inputDeadline.getValue(), 
+                    LocalTime.of(jam, menit)
+                );
             }
 
             manager.tambahTugas(nama, deadline);
             updateList();
+            
             inputNama.clear();
             inputDeadline.setValue(null);
+            inputJam.setValue(null);
+            inputMenit.setValue(null);
         }
     }
 
@@ -120,12 +143,11 @@ public class App extends Application {
     public void jamRealtime() {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
 
-        Timeline timeline = new Timeline (
-            new KeyFrame(Duration.seconds(0), e -> {
-                jamLabel.setText(LocalTime.now().format(formatter));
-            }),
-            new KeyFrame(Duration.seconds(1))
-        );
+        Timeline timeline = new Timeline(
+                new KeyFrame(Duration.seconds(0), e -> {
+                    jamLabel.setText(LocalTime.now().format(formatter));
+                }),
+                new KeyFrame(Duration.seconds(1)));
 
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();
