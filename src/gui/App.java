@@ -21,9 +21,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.time.LocalDateTime;
 
+
+
 public class App extends Application {
     private taskManager manager = new taskManager();
-    private ListView<String> listView = new ListView<>();
+    private ListView<task> listView = new ListView<>();
 
     private TextField inputNama = new TextField();
     private DatePicker inputDeadline = new DatePicker();
@@ -208,7 +210,7 @@ public class App extends Application {
     private void updateList() {
         listView.getItems().clear();
         for (task t : manager.getSemuaTugas()) {
-            listView.getItems().add(taskFormatter.format(t));
+            listView.getItems().add(t);
         }
     }
 
