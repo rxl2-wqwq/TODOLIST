@@ -20,8 +20,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.time.LocalDateTime;
-
-
+import java.time.LocalDate;
 
 public class App extends Application {
     private taskManager manager = new taskManager();
@@ -37,6 +36,39 @@ public class App extends Application {
     @Override
     public void start(Stage stage) {
         stage.setTitle("To Do List - JavaFX");
+
+        listView.setCellFactory(lv -> new ListCell<>(){
+            @Override
+            protected void updateItem(task t, boolean empty) {
+                super.updateItem(t, empty);
+
+                if(empty || t == null) {
+                    setText(null);
+                    setStyle("");
+                    return;
+                }
+
+                setText(taskFormatter.format(t));
+                setStyle("");
+
+                if(t.isSelesai()) {
+                    setStyle("-fx-text-fill: gray; -fx-strikethrough: true;");
+                    return;
+                }
+
+                if(t.getDeadline() != null) {  
+                    LocalDateTime now = LocalDateTime.now();
+                    // < 24hours
+                    if(java.time.Duration.between(now, t.getDeadline()).toHours() < 24) {
+                        setStyle("-fx-text-fill: red; -fx-font-weight: bold;");
+                    } else if(t.getDeadline().toLocalDate().equals(LocalDate.now())) {   //today
+                        setStyle("-fx-text-fill: orange; -fx-font-weight: bold;");
+                    }
+
+
+                }
+            }
+        });
 
         // INPUT PANEL
         VBox inputBox = new VBox(10);
