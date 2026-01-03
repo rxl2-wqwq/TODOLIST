@@ -40,7 +40,7 @@ public class App extends Application {
         listView.setCellFactory(lv -> new ListCell<>(){
             @Override
             protected void updateItem(task t, boolean empty) {
-                super.updateItem(t, empty);
+              super.updateItem(t, empty);
 
                 if(empty || t == null) {
                     setText(null);
